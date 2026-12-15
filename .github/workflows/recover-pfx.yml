@@ -1,0 +1,35 @@
+name: Recover Breeze PFX
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  recover:
+    runs-on: [self-hosted, windows, breeze-recovery]
+
+    steps:
+      - name: Recover original PFX
+        shell: powershell
+        env:
+          PFX_BASE64: ${{ secrets.WINDOWS_PFX_BASE64 }}
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          if ([string]::IsNullOrWhiteSpace($env:PFX_BASE64)) {
+              throw "Secret WINDOWS_PFX_BASE64 indisponivel."
+          }
+
+          $path = "C:\BreezeRecovery\breeze-codesigning.pfx"
+
+          if (Test-Path $path) {
+              throw "Arquivo ja existe."
+          }
+
+          [System.IO.File]::WriteAllBytes(
+              $path,
+              [System.Convert]::FromBase64String($env:PFX_BASE64)
+          )
+
+          Write-Host "Certificado PFX recuperado com sucesso."
